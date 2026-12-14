@@ -3,6 +3,7 @@ import * as path from "node:path";
 import { loadModel } from "./schema/load.ts";
 import { loadCsvIndex } from "./schema/csv.ts";
 import { lintSql } from "./validate/sqlLint.ts";
+import { substitutePlaceholders } from "./validate/placeholders.ts";
 
 const command = process.argv[2];
 
@@ -15,14 +16,16 @@ if (command === "validate") {
   // Root queries plus the generated per-pair queries (queries/wp_seqs/).
   // Never queries/dwh/: that folder holds generated Oracle SQL for the DWH, not PostgreSQL.
   const sqlIn = (dir: string) => readdirSync(path.join(process.cwd(), dir)).filter(f => f.endsWith(".sql") && f !== "AMOS-WO.sql").map(f => path.join(dir, f));
-  const files = [...sqlIn("."), ...sqlIn(path.join("queries", "wp_seqs"))];
+  // Files named after `validate` (e.g. `npm run validate -- queries/probes/x.sql`) are linted instead of the default set.
+  const named = process.argv.slice(3).filter(x => x.endsWith(".sql"));
+  const files = named.length ? named : [...sqlIn("."), ...sqlIn(path.join("queries", "wp_seqs"))];
   let hasErrors = false;
 
   for (const file of files) {
     let sql = readFileSync(path.join(process.cwd(), file), "utf8");
-    // Pre-replace the placeholder inside single quotes so node-sql-parser can parse it
-    sql = sql.replace(/<INSERT_WPNO_HERE>/g, "placeholder");
-    
+    // Pre-replace the placeholders (written inside single quotes) so node-sql-parser can parse the file
+    sql = substitutePlaceholders(sql);
+
     const result = lintSql(sql, file, model, csv);
     
     if (result.errors.length > 0 || result.warnings.length > 0) {
