@@ -3,10 +3,13 @@
 
 Catalogue snapshot taken at 2026-11-18T09:24:48Z (UTC). Compares the AMOS tables and columns used by the repo queries and `schema/*.yaml` with the DWH copy.
 
-Errors: 17 · Warnings: 8 · Notes: 6
+Errors: 20 · Warnings: 8 · Notes: 6
 
 | Severity | Kind | Table | Column | AMOS | DWH | What it means |
 |---|---|---|---|---|---|---|
+| error | missing_table | BOHI_CHANGES |  |  |  | The DWH has no table BOHI_CHANGES. Queries that use it cannot run there. |
+| error | missing_table | BOHI_INFO |  |  |  | The DWH has no table BOHI_INFO. Queries that use it cannot run there. |
+| error | missing_table | BOHI_VERSION |  |  |  | The DWH has no table BOHI_VERSION. Queries that use it cannot run there. |
 | error | missing_table | CML_REFERENCE |  |  |  | The DWH has no table CML_REFERENCE. Queries that use it cannot run there. |
 | error | missing_table | OEM_DOC_PARTNO |  |  |  | The DWH has no table OEM_DOC_PARTNO. Queries that use it cannot run there. |
 | error | retyped | PART | ALERT_QTY | float8 | VARCHAR2(50) | AMOS stores a number (float8); the DWH stores VARCHAR2. Queries that compute with it are refused. |
