@@ -81,6 +81,9 @@ fields:
   - column: taskcard_coversheet_info.type
     name_status: unnamed
     trust: documented
+  - column: wo_remarks.event_perfno_i
+    name_status: unnamed
+    trust: probed
   - column: wo_remarks.recno
     name_status: unnamed
     trust: documented

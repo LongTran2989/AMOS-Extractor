@@ -1058,6 +1058,289 @@
       "execLength": 1257
     },
     {
+      "source": "extract_remark_history_current.sql",
+      "sourceSha256": "3a9feab5c03bb38a06f90a5facf433719f3b737ed9cc0269a68050ef074755b4",
+      "status": "converted",
+      "output": "queries/dwh/extract_remark_history_current.sql",
+      "available": true,
+      "missing": [],
+      "warnings": [],
+      "placeholders": [
+        {
+          "name": "INSERT_WP_DESC_HERE",
+          "maxLength": 100
+        }
+      ],
+      "outputs": [
+        {
+          "name": "EVENT_PERFNO_I",
+          "type": "int"
+        },
+        {
+          "name": "RECNO",
+          "type": "int"
+        },
+        {
+          "name": "TEXT",
+          "type": "text"
+        },
+        {
+          "name": "MUTATOR",
+          "type": "text"
+        },
+        {
+          "name": "MUTATION",
+          "type": "int"
+        },
+        {
+          "name": "MUTATION_TIME",
+          "type": "int"
+        }
+      ],
+      "orderKeys": [
+        "EVENT_PERFNO_I",
+        "RECNO"
+      ],
+      "usedColumns": [
+        "wo_remarks.event_perfno_i",
+        "wo_remarks.mutation",
+        "wo_remarks.mutation_time",
+        "wo_remarks.mutator",
+        "wo_remarks.recno",
+        "wo_remarks.text",
+        "wp_assignment.event_perfno_i",
+        "wp_assignment.wpno_i",
+        "wp_header.description",
+        "wp_header.wpno_i"
+      ],
+      "execLength": 465
+    },
+    {
+      "source": "extract_remark_history_infos.sql",
+      "sourceSha256": "cfc5ea97469845e5f1f9b2f9b7fae5dbdd08aaa1576010969f462317d6124503",
+      "status": "converted",
+      "output": "queries/dwh/extract_remark_history_infos.sql",
+      "available": false,
+      "missing": [
+        "BOHI_CHANGES",
+        "BOHI_INFO",
+        "BOHI_VERSION"
+      ],
+      "warnings": [],
+      "placeholders": [
+        {
+          "name": "INSERT_WP_DESC_HERE",
+          "maxLength": 100
+        }
+      ],
+      "outputs": [
+        {
+          "name": "z_HIST_OBJECT_TYPE",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_OBJECT_ID",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_INFO_ID",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_INFO_SIGN",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_INFO_DATE",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_INFO_TIME",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_INFO_PC",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_INFO_IP",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_INFO_ACTION",
+          "type": "text"
+        }
+      ],
+      "orderKeys": [
+        "z_HIST_OBJECT_ID",
+        "z_HIST_INFO_DATE",
+        "z_HIST_INFO_TIME",
+        "z_HIST_INFO_ID"
+      ],
+      "usedColumns": [
+        "bohi_changes.changesno_i",
+        "bohi_changes.versionno_i",
+        "bohi_info.action",
+        "bohi_info.changesno_i",
+        "bohi_info.entry_date",
+        "bohi_info.entry_time",
+        "bohi_info.infono_i",
+        "bohi_info.ip_address",
+        "bohi_info.pc_name",
+        "bohi_info.user_sign",
+        "bohi_version.mime_type",
+        "bohi_version.primkey",
+        "bohi_version.versionno_i",
+        "wp_assignment.event_perfno_i",
+        "wp_assignment.wpno_i",
+        "wp_header.description",
+        "wp_header.wpno_i"
+      ],
+      "execLength": 1070
+    },
+    {
+      "source": "extract_remark_history_revisions.sql",
+      "sourceSha256": "d9f5a8898e8ddad9ce5fd8aedb9ea2b3b417e93a1200e68662197ed3b118263a",
+      "status": "converted",
+      "output": "queries/dwh/extract_remark_history_revisions.sql",
+      "available": false,
+      "missing": [
+        "BOHI_CHANGES",
+        "BOHI_VERSION"
+      ],
+      "warnings": [],
+      "placeholders": [
+        {
+          "name": "INSERT_WP_DESC_HERE",
+          "maxLength": 100
+        }
+      ],
+      "outputs": [
+        {
+          "name": "z_HIST_OBJECT_TYPE",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_OBJECT_ID",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_REV_ID",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_REV_SIGN",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_REV_DATE",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_REV_TIME",
+          "type": "int"
+        },
+        {
+          "name": "z_HIST_REV_PC",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_REV_IP",
+          "type": "text"
+        },
+        {
+          "name": "z_HIST_REV_XML",
+          "type": "text"
+        }
+      ],
+      "orderKeys": [
+        "z_HIST_OBJECT_ID",
+        "z_HIST_REV_DATE",
+        "z_HIST_REV_TIME",
+        "z_HIST_REV_ID"
+      ],
+      "usedColumns": [
+        "bohi_changes.action",
+        "bohi_changes.changes",
+        "bohi_changes.changes_date",
+        "bohi_changes.changes_time",
+        "bohi_changes.changesno_i",
+        "bohi_changes.ip_address",
+        "bohi_changes.pc_name",
+        "bohi_changes.user_sign",
+        "bohi_changes.versionno_i",
+        "bohi_version.mime_type",
+        "bohi_version.primkey",
+        "bohi_version.versionno_i",
+        "wp_assignment.event_perfno_i",
+        "wp_assignment.wpno_i",
+        "wp_header.description",
+        "wp_header.wpno_i"
+      ],
+      "execLength": 1023
+    },
+    {
+      "source": "extract_remark_history_scope.sql",
+      "sourceSha256": "938366f3459e26ed376b6b69e854bb2ba19c2c524cdf19536eed5dab986281b0",
+      "status": "converted",
+      "output": "queries/dwh/extract_remark_history_scope.sql",
+      "available": true,
+      "missing": [],
+      "warnings": [
+        {
+          "code": "W_STRING_ORDER",
+          "plain": "Text sorts, and text comparisons with <, >, BETWEEN, may differ slightly from AMOS (the DWH orders text by character code)."
+        }
+      ],
+      "placeholders": [
+        {
+          "name": "INSERT_WP_DESC_HERE",
+          "maxLength": 100
+        }
+      ],
+      "outputs": [
+        {
+          "name": "z_WP_ID",
+          "type": "int"
+        },
+        {
+          "name": "z_WP_NO",
+          "type": "text"
+        },
+        {
+          "name": "z_WP_DESC",
+          "type": "text"
+        },
+        {
+          "name": "EVENT_PERFNO_I",
+          "type": "int"
+        },
+        {
+          "name": "AC_REGISTR",
+          "type": "text"
+        },
+        {
+          "name": "TYPE",
+          "type": "text"
+        }
+      ],
+      "orderKeys": [
+        "z_WP_NO",
+        "EVENT_PERFNO_I"
+      ],
+      "usedColumns": [
+        "wo_header.ac_registr",
+        "wo_header.event_perfno_i",
+        "wo_header.type",
+        "wp_assignment.event_perfno_i",
+        "wp_assignment.wpno_i",
+        "wp_header.description",
+        "wp_header.wpno",
+        "wp_header.wpno_i"
+      ],
+      "execLength": 502
+    },
+    {
       "source": "extract_work_order.sql",
       "sourceSha256": "b530f73887a7f43d30925f2c6478d8eaea0ae6114f4e0c4991b235e0e76cbf23",
       "status": "refused",

@@ -17,6 +17,10 @@ tables:
       - { from: wp_sequence.wpno_i, to: wp_header.wpno_i, type: left, cardinality: "N:1", trust: probed }
       - { from: wp_sequence.event_perfno_i, to: wo_header.event_perfno_i, type: left, cardinality: "1:1", trust: probed }
 fields:
+  - column: wp_assignment.event_perfno_i
+    name_status: unnamed
+    trust: probed
+    meaning: Work order (wo_header.event_perfno_i) assigned to the workpack.
   - column: wp_sequence.wp_sequence_id
     name_status: unnamed
     trust: documented

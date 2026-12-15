@@ -41,22 +41,22 @@ tables:
 fields:
   # ---------------- bohi_version ----------------
   - column: bohi_version.versionno_i
-    name_status: proposed
-    proposed_name: hist_version_id
+    name_status: approved
+    name: hist_version_id
     trust: probed
   - column: bohi_version.mime_type
-    name_status: proposed
-    proposed_name: hist_object_type
+    name_status: approved
+    name: hist_object_type
     trust: probed
     meaning: Type of the object the history is about (WO, MET, CR, JCA, SCA, ME, ...).
   - column: bohi_version.primkey
-    name_status: proposed
-    proposed_name: hist_object_id
+    name_status: approved
+    name: hist_object_id
     trust: probed
     meaning: Key of the object. For the wo_header types it is wo_header.event_perfno_i.
   - column: bohi_version.description
-    name_status: proposed
-    proposed_name: hist_version_title
+    name_status: approved
+    name: hist_version_title
     trust: probed
   - column: bohi_version.parent
     name_status: unnamed
@@ -68,39 +68,39 @@ fields:
 
   # ---------------- bohi_changes ----------------
   - column: bohi_changes.changesno_i
-    name_status: proposed
-    proposed_name: hist_rev_id
+    name_status: approved
+    name: hist_rev_id
     trust: probed
   - column: bohi_changes.user_sign
-    name_status: proposed
-    proposed_name: hist_rev_sign
+    name_status: approved
+    name: hist_rev_sign
     trust: probed
   - column: bohi_changes.changes_date
-    name_status: proposed
-    proposed_name: hist_rev_date
+    name_status: approved
+    name: hist_rev_date
     trust: probed
     encoding: date_int
   - column: bohi_changes.changes_time
-    name_status: proposed
-    proposed_name: hist_rev_time
+    name_status: approved
+    name: hist_rev_time
     trust: probed
     encoding: time_minutes
     meaning: Local time, minutes since midnight. The XML carries epoch milliseconds for finer order.
   - column: bohi_changes.action
-    name_status: proposed
-    proposed_name: hist_rev_action
+    name_status: approved
+    name: hist_rev_action
     trust: probed
   - column: bohi_changes.pc_name
-    name_status: proposed
-    proposed_name: hist_rev_pc
+    name_status: approved
+    name: hist_rev_pc
     trust: probed
   - column: bohi_changes.ip_address
-    name_status: proposed
-    proposed_name: hist_rev_ip
+    name_status: approved
+    name: hist_rev_ip
     trust: probed
   - column: bohi_changes.changes
-    name_status: proposed
-    proposed_name: hist_rev_xml
+    name_status: approved
+    name: hist_rev_xml
     trust: probed
     meaning: >-
       XML <businessObjectChanges>: per table, rows with transactionType INSERT/UPDATE/DELETE and
@@ -108,37 +108,37 @@ fields:
 
   # ---------------- bohi_info ----------------
   - column: bohi_info.infono_i
-    name_status: proposed
-    proposed_name: hist_info_id
+    name_status: approved
+    name: hist_info_id
     trust: probed
   - column: bohi_info.user_sign
-    name_status: proposed
-    proposed_name: hist_info_sign
+    name_status: approved
+    name: hist_info_sign
     trust: probed
     meaning: The user who saved. For the Remarks audit, this is who wrote the entry.
   - column: bohi_info.entry_date
-    name_status: proposed
-    proposed_name: hist_info_date
+    name_status: approved
+    name: hist_info_date
     trust: probed
     encoding: date_int
   - column: bohi_info.entry_time
-    name_status: proposed
-    proposed_name: hist_info_time
+    name_status: approved
+    name: hist_info_time
     trust: probed
     encoding: time_minutes
     meaning: Local time, minutes since midnight (05:27 = 327).
   - column: bohi_info.action
-    name_status: proposed
-    proposed_name: hist_info_action
+    name_status: approved
+    name: hist_info_action
     trust: probed
     note: varchar(255); 1.2 % of Remarks Infos are exactly 255 characters, i.e. cut. Line break = the literal text <br/>.
   - column: bohi_info.pc_name
-    name_status: proposed
-    proposed_name: hist_info_pc
+    name_status: approved
+    name: hist_info_pc
     trust: probed
   - column: bohi_info.ip_address
-    name_status: proposed
-    proposed_name: hist_info_ip
+    name_status: approved
+    name: hist_info_ip
     trust: probed
 
 notes:

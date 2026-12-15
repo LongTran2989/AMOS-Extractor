@@ -37,27 +37,27 @@ Change log of AMOS business objects as the History Viewer shows it: a version he
 
 | Column | Name | Alias | Type | Trust | Notes/Meaning |
 |---|---|---|---|---|---|
-| `bohi_version.versionno_i` | hist_version_id | (proposed) | BOHIVRS (int4) | probed | A unique version number which identifies a specific version of a business object history entry. This is a primary key. |
-| `bohi_version.mime_type` | hist_object_type | (proposed) | MIME (varchar(25)) | probed | Type of the object the history is about (WO, MET, CR, JCA, SCA, ME, ...). |
-| `bohi_version.primkey` | hist_object_id | (proposed) | INT (int4) | probed | Key of the object. For the wo_header types it is wo_header.event_perfno_i. |
-| `bohi_version.description` | hist_version_title | (proposed) | ALPHANUM (varchar(100)) | probed | A description of the version, which should include the type and specific name of the element (e.g., 'AMM Task Card 12-34-56'). |
+| `bohi_version.versionno_i` | hist_version_id | z_HIST_VERSION_ID | BOHIVRS (int4) | probed | A unique version number which identifies a specific version of a business object history entry. This is a primary key. |
+| `bohi_version.mime_type` | hist_object_type | z_HIST_OBJECT_TYPE | MIME (varchar(25)) | probed | Type of the object the history is about (WO, MET, CR, JCA, SCA, ME, ...). |
+| `bohi_version.primkey` | hist_object_id | z_HIST_OBJECT_ID | INT (int4) | probed | Key of the object. For the wo_header types it is wo_header.event_perfno_i. |
+| `bohi_version.description` | hist_version_title | z_HIST_VERSION_TITLE | ALPHANUM (varchar(100)) | probed | A description of the version, which should include the type and specific name of the element (e.g., 'AMM Task Card 12-34-56'). |
 | `bohi_version.parent` |  |  | INT (int4) | probed | The versionno_i of the parent version entry. It is used to build hierarchic history entries. Leave it empty if the entry has no parent entry. |
 | `bohi_version.storage_id` |  |  | INT (int4) | probed | Storage ID which identifies a storage engine entry where the business object history is stored. |
-| `bohi_changes.changesno_i` | hist_rev_id | (proposed) | BOHICHG (int4) | probed | Unique identifier for this change record. |
-| `bohi_changes.user_sign` | hist_rev_sign | (proposed) | SG (varchar(8)) | probed | User sign of the user who made the changes. |
-| `bohi_changes.changes_date` | hist_rev_date | (proposed) | DATE (int4) | probed | Date when the change was made (number of days since 31.Dec.1971). |
-| `bohi_changes.changes_time` | hist_rev_time | (proposed) | TIME (int4) | probed | Local time, minutes since midnight. The XML carries epoch milliseconds for finer order. |
-| `bohi_changes.action` | hist_rev_action | (proposed) | ALPHANUM (varchar(255)) | probed | Description of the action performed during the change. |
-| `bohi_changes.pc_name` | hist_rev_pc | (proposed) | ALPHANUM (varchar(32)) | probed | Name of the PC used to make the changes. |
-| `bohi_changes.ip_address` | hist_rev_ip | (proposed) | ALPHANUM (varchar(63)) | probed | IP address of the PC used to make the changes. |
-| `bohi_changes.changes` | hist_rev_xml | (proposed) | ALPHANUM (text(2147483647)) | probed | XML <businessObjectChanges>: per table, rows with transactionType INSERT/UPDATE/DELETE and columns with newValue/oldValue. Empty for "empty revision * automatically generated * see info entry". |
-| `bohi_info.infono_i` | hist_info_id | (proposed) | INT (int4) | probed | Unique identifier for this business object history info record, serving as the primary key. |
-| `bohi_info.user_sign` | hist_info_sign | (proposed) | SG (varchar(8)) | probed | The user who saved. For the Remarks audit, this is who wrote the entry. |
-| `bohi_info.entry_date` | hist_info_date | (proposed) | DATE (int4) | probed | Date when this info record was created, stored as the number of days since 31.Dec.1971. |
-| `bohi_info.entry_time` | hist_info_time | (proposed) | TIME (int4) | probed | Local time, minutes since midnight (05:27 = 327). |
-| `bohi_info.action` | hist_info_action | (proposed) | ALPHANUM (varchar(255)) | probed | Text describing the action performed, providing context for this info record. |
-| `bohi_info.pc_name` | hist_info_pc | (proposed) | ALPHANUM (varchar(32)) | probed | Name of the PC used when creating this info record. |
-| `bohi_info.ip_address` | hist_info_ip | (proposed) | ALPHANUM (varchar(63)) | probed | IP address of the PC used when creating this info record. |
+| `bohi_changes.changesno_i` | hist_rev_id | z_HIST_REV_ID | BOHICHG (int4) | probed | Unique identifier for this change record. |
+| `bohi_changes.user_sign` | hist_rev_sign | z_HIST_REV_SIGN | SG (varchar(8)) | probed | User sign of the user who made the changes. |
+| `bohi_changes.changes_date` | hist_rev_date | z_HIST_REV_DATE | DATE (int4) | probed | Date when the change was made (number of days since 31.Dec.1971). |
+| `bohi_changes.changes_time` | hist_rev_time | z_HIST_REV_TIME | TIME (int4) | probed | Local time, minutes since midnight. The XML carries epoch milliseconds for finer order. |
+| `bohi_changes.action` | hist_rev_action | z_HIST_REV_ACTION | ALPHANUM (varchar(255)) | probed | Description of the action performed during the change. |
+| `bohi_changes.pc_name` | hist_rev_pc | z_HIST_REV_PC | ALPHANUM (varchar(32)) | probed | Name of the PC used to make the changes. |
+| `bohi_changes.ip_address` | hist_rev_ip | z_HIST_REV_IP | ALPHANUM (varchar(63)) | probed | IP address of the PC used to make the changes. |
+| `bohi_changes.changes` | hist_rev_xml | z_HIST_REV_XML | ALPHANUM (text(2147483647)) | probed | XML <businessObjectChanges>: per table, rows with transactionType INSERT/UPDATE/DELETE and columns with newValue/oldValue. Empty for "empty revision * automatically generated * see info entry". |
+| `bohi_info.infono_i` | hist_info_id | z_HIST_INFO_ID | INT (int4) | probed | Unique identifier for this business object history info record, serving as the primary key. |
+| `bohi_info.user_sign` | hist_info_sign | z_HIST_INFO_SIGN | SG (varchar(8)) | probed | The user who saved. For the Remarks audit, this is who wrote the entry. |
+| `bohi_info.entry_date` | hist_info_date | z_HIST_INFO_DATE | DATE (int4) | probed | Date when this info record was created, stored as the number of days since 31.Dec.1971. |
+| `bohi_info.entry_time` | hist_info_time | z_HIST_INFO_TIME | TIME (int4) | probed | Local time, minutes since midnight (05:27 = 327). |
+| `bohi_info.action` | hist_info_action | z_HIST_INFO_ACTION | ALPHANUM (varchar(255)) | probed | Text describing the action performed, providing context for this info record. |
+| `bohi_info.pc_name` | hist_info_pc | z_HIST_INFO_PC | ALPHANUM (varchar(32)) | probed | Name of the PC used when creating this info record. |
+| `bohi_info.ip_address` | hist_info_ip | z_HIST_INFO_IP | ALPHANUM (varchar(63)) | probed | IP address of the PC used when creating this info record. |
 
 ## part_request
 
@@ -119,6 +119,7 @@ Work Order (Taskcard)
 | `taskcard_coversheet_info.field_value` |  |  | ALPHANUM (text(2147483647)) | documented | The content of the current field. Example: field_name = title field_value = OFFWING ESCAPE SLIDE |
 | `taskcard_coversheet_info.sequence` |  |  | INT (int4) | documented | The sequence number of the fields per event, determined by the order in the XML. |
 | `taskcard_coversheet_info.type` |  |  | ALPHANUM (varchar(30)) | documented | The type of information stored, such as taskcard, task-procedure, part, or custom data. |
+| `wo_remarks.event_perfno_i` |  |  | WO (int4) | probed | Foreign key to the event_perf table. This is the unique identifier for a Work Order (WO) |
 | `wo_remarks.recno` |  |  | INT (int4) | documented | Record number for the Work Order remarks. Primary key together with event_perfno_i. |
 | `wo_remarks.recordno` |  |  | INT (int4) | documented | Record number to ensure unique identification of records in case of duplicate recno values |
 | `wo_remarks.text` |  |  | ALPHANUM (varchar(70)) | probed | Remark text for the Work Order. |
@@ -214,6 +215,7 @@ Workpack item (a WO assigned to a WP). Membership comes from wp_assignment; wp_s
 
 | Column | Name | Alias | Type | Trust | Notes/Meaning |
 |---|---|---|---|---|---|
+| `wp_assignment.event_perfno_i` |  |  | WO (int4) | probed | Work order (wo_header.event_perfno_i) assigned to the workpack. |
 | `wp_sequence.wp_sequence_id` |  |  | INT (int4) | documented | Primary key for the wp_sequence table. |
 | `wp_sequence.seqno_prefix_i` | wp_seq_1st | z_WP_SEQ_1ST | INT (int4) | probed | Prefix for the sequence number, corresponding to the event type or check. For example, if the sequence number is "3.342", this column contains "3". |
 | `wp_sequence.seqno` | wp_seq_2nd | z_WP_SEQ_2ND | INT (int4) | probed | The sequence number, starting at 1 for each WP. A negative value indicates a duplicate sequence; the original value is stored in the deprecated old_seqno_i column. |
