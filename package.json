@@ -16,6 +16,7 @@
     "stitch": "node src/cli.ts stitch",
     "stitch:compare": "node src/cli.ts stitch:compare",
     "scaffold": "node src/cli.ts scaffold",
+    "remark-audit": "node src/cli.ts remark-audit",
     "dwh:convert": "node src/cli.ts dwh:convert",
     "dwh:check": "node src/cli.ts dwh:check",
     "dwh:catalogue": "node --env-file-if-exists=.env src/cli.ts dwh:catalogue",
