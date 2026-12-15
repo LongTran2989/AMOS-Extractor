@@ -105,7 +105,7 @@ test("requests for QC (WAIT QC, CHỜ QC) list who asked and whether a QC result
       ["9000005", "VAE06666", "WAIT QC", "CHUA_QC", "", ""],
     ],
   );
-  assert.equal(sheet("can_duyet").filter(r => /QC/.test(r.ly_do)).length, 0, "a request is not a case to review");
+  assert.equal(sheet("can_duyet").filter(r => /QC/.test(r.ly_do ?? "")).length, 0, "a request is not a case to review");
   const u = sheet("tong_hop").find(r => r.nhom === "USER" && r.khoa === "VAE06666")!;
   assert.deepEqual([u.so_cho_qc, u.so_cho_qc_chua_xu_ly], ["2", "1"]);
   assert.equal(sheet("tong_hop").find(r => r.nhom === "USER" && r.khoa === "VAE03243")!.so_qc_mao_danh, "1");
