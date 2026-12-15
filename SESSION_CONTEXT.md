@@ -91,6 +91,7 @@ These are the correctness checks to build queries for:
 ## 🧪 Which AMOS the user can query
 
 - The AMOS the user can run SQL on is the **acceptance copy** (data only up to ~2026-10-01). Build and prove every query there; once its output is trusted, the user runs the same query on the live AMOS. Never ask for a sample that only exists after the copy date.
+- The user's AMOS SQL client only runs a statement that **starts with `SELECT`** (also UPDATE/INSERT/DELETE, never used): no `WITH`/CTE. The user deletes leading comments before running. Write every AMOS query as a plain SELECT (subqueries in WHERE are fine).
 - Live AMOS and acceptance **can differ in data** (acceptance is not refreshed), but **the table and column structure is the same**. A query that works on acceptance needs no change for live.
 
 ## 🕓 History Viewer (`bohi_*`) — probed on acceptance (p1, 2026-12-15)
@@ -116,7 +117,7 @@ Verified with Workorder 8904592 (Info 5858411, VAE03243, 2026-09-20 05:27) and 2
   - **Revision path**: `bohi_changes.action` exactly 'Remarks were modified' (21 chars) with XML `<table><name>wo_remarks</name>`: DELETE rows carry the old rows in `oldValue`, INSERT rows the new rows in `newValue` (recno + text). Full text, no 255 cut, before and after in one row. 27 of 30 had no Info under them. Seen on WO, MET, JCA (p8b also CR, SCA).
   - The XML is a per-table diff (`businessObjectChanges` → table → row → column name/newValue/oldValue, `datetime` = epoch ms). Other `…remarks` columns of other tables (`link_remarks`, `time_captured_additional.remarks`) appear in unrelated revisions: only `<name>wo_remarks</name>` counts.
   - `wo_remarks.text` is 70 characters per row: a long line wraps into the next recno ("…indirectly supervised " + "by VAECO 1234 AC"). Info `<br/>` separators are those rows.
-  - Whether one save writes both paths: p9.
+  - Whether one save writes both paths: p9a/p9b (compared offline).
   - The AMOS CSV export writes numbers with apostrophe thousands separators (`57'370'625`) and NULL as a single space (already noted in docs/wp-seqs-split-extraction.md).
   - `bohi_changes.action` also has "Remarks were modified…" (3,669 since 2026-08-01), plus other remark kinds on other objects: "Adding or editing event header remarks", "Added a remark : `<date>: …`", "DEFAULT/PURCHASE remark created/modified/deleted". Which object and whether the XML holds the full text: p8.
 
