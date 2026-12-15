@@ -93,6 +93,16 @@ These are the correctness checks to build queries for:
 - The AMOS the user can run SQL on is the **acceptance copy** (data only up to ~2026-10-01). Build and prove every query there; once its output is trusted, the user runs the same query on the live AMOS. Never ask for a sample that only exists after the copy date.
 - Live AMOS and acceptance **can differ in data** (acceptance is not refreshed), but **the table and column structure is the same**. A query that works on acceptance needs no change for live.
 
+## 🕓 History Viewer (`bohi_*`) — probed on acceptance (p1, 2026-12-15)
+
+Verified with Workorder 8904592 (Info 5858411, VAE03243, 2026-09-20 05:27) and 260 other Infos of that user/day:
+
+- `bohi_info.changesno_i → bohi_changes.changesno_i`, `bohi_changes.versionno_i → bohi_version.versionno_i`, and `bohi_version.primkey = wo_header.event_perfno_i` for `mime_type = 'WO'` (260 of 260 rows matched; events of type PD, M, S, C, P all appear).
+- An Info's own `user_sign`, `entry_date`, `entry_time`, `pc_name`, `ip_address` are those of the person who saved the Remarks. The `bohi_changes` row it hangs under is just the latest revision (other user, other date; 53 of 260 are "empty revision * automatically generated * see info entry" with an empty `changes`). Never use the revision's sign or date for an Info.
+- `entry_time` is **local time** (05:27 = 327); the UI and the DB agree.
+- Raw `action` = `Remarks were modified to:` + `<br/>` + lines. The line break is the literal text `<br/>` (hex `3c62722f3e`); no LF or CR was seen. Vietnamese text is plain UTF-8 (`Đ` = `c490`). An emptied Remarks is `Remarks were modified to:<br/>` with nothing after it. The `&lt;` seen in Excel exports is only XML escaping of the xlsx file.
+- Lengths seen so far: 30–48 characters (no 255 truncation in this sample; p4 still to run).
+
 ## 💡 Next Steps / Open Questions
 
 - [x] Confirm the **unit of `duration`** in `time_captured` — Verified as **minutes** in the CSV. `start_time` and `end_time` are also stored in minutes since day begin.
