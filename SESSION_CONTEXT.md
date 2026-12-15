@@ -105,6 +105,12 @@ Verified with Workorder 8904592 (Info 5858411, VAE03243, 2026-09-20 05:27) and 2
 - p4/p4b/p5/p5b/p5c (window: newest ~2,000,000 Infos; changes since 2026-08-01):
   - Under Workorder versions the only remark-related Info prefix is `Remarks were modified to:` (~139k of the top 200 prefixes). "Deassigned from Workpackage …" Infos also match `ILIKE '%remark%'` (the word is later in their text), so filter with `LIKE 'Remarks were modified to%'`, never `%remark%`.
   - 2,640 "remark" Infos are exactly 255 characters long, so `bohi_info.action` **is** cut at 255. The newest 50 of those (≥ 250) were all under `mime_type = 'ME'` (Maintenance Event) with an empty "empty revision" change and no `storage_id`: no full text there. How many Workorder Remarks Infos are cut is still open (p7).
+- Second round (p2, p2c, p3, p7, p8b):
+  - p2 for Workorder 8904592 reproduces the History Viewer: versions 16342464 ("Workorder  / …", no number), 16342465 ("Workorder 8904592 / …") and 16382010 (closed, `storage_id` set = the PDF); both Remarks Infos (5858411 VAE03243 "QC DONE", 5886591 VAE02537 2026-12-15 10:44 "ABCDCE<br/><br/>QC DONE") hang under the latest revision 57544286 ("Manually entered Time" by VAE03224). The acceptance copy does hold the user's 2026-12-15 test edit.
+  - `wo_remarks` is **not** an authorship source: after Info 2 the row recno 1 = "ABCDCE" still says `created_by` VAE03243 (who wrote "QC DONE"), and "QC DONE" is now recno 3 with `created_by` VAE02537. Rows are slots rewritten on every save. Use it only to compare the final text. Its `mutation_time` (ms) agrees with the Info's `entry_time` (minutes), both local.
+  - p3: every remark Info has a `changesno_i` and a `bohi_changes` row (no NULL, no dangling). ~555 WO Infos have a `primkey` with no `wo_header` row (WO deleted?).
+  - p7: 2,155 of 181,400 Workorder Remarks Infos (1.2 %) are exactly 255 characters = cut.
+  - p8b: ~3,100 Workorder Revisions (`bohi_changes.action` "Remarks were modified…") since 2026-08-01, all with XML and none at 255. A second path for remark edits? p8 (sample) still to run.
   - `bohi_changes.action` also has "Remarks were modified…" (3,669 since 2026-08-01), plus other remark kinds on other objects: "Adding or editing event header remarks", "Added a remark : `<date>: …`", "DEFAULT/PURCHASE remark created/modified/deleted". Which object and whether the XML holds the full text: p8.
 
 ## 💡 Next Steps / Open Questions
