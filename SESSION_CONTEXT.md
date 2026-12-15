@@ -101,7 +101,11 @@ Verified with Workorder 8904592 (Info 5858411, VAE03243, 2026-09-20 05:27) and 2
 - An Info's own `user_sign`, `entry_date`, `entry_time`, `pc_name`, `ip_address` are those of the person who saved the Remarks. The `bohi_changes` row it hangs under is just the latest revision (other user, other date; 53 of 260 are "empty revision * automatically generated * see info entry" with an empty `changes`). Never use the revision's sign or date for an Info.
 - `entry_time` is **local time** (05:27 = 327); the UI and the DB agree.
 - Raw `action` = `Remarks were modified to:` + `<br/>` + lines. The line break is the literal text `<br/>` (hex `3c62722f3e`); no LF or CR was seen. Vietnamese text is plain UTF-8 (`Đ` = `c490`). An emptied Remarks is `Remarks were modified to:<br/>` with nothing after it. The `&lt;` seen in Excel exports is only XML escaping of the xlsx file.
-- Lengths seen so far: 30–48 characters (no 255 truncation in this sample; p4 still to run).
+- Lengths seen so far: 30–48 characters in the p1 sample.
+- p4/p4b/p5/p5b/p5c (window: newest ~2,000,000 Infos; changes since 2026-08-01):
+  - Under Workorder versions the only remark-related Info prefix is `Remarks were modified to:` (~139k of the top 200 prefixes). "Deassigned from Workpackage …" Infos also match `ILIKE '%remark%'` (the word is later in their text), so filter with `LIKE 'Remarks were modified to%'`, never `%remark%`.
+  - 2,640 "remark" Infos are exactly 255 characters long, so `bohi_info.action` **is** cut at 255. The newest 50 of those (≥ 250) were all under `mime_type = 'ME'` (Maintenance Event) with an empty "empty revision" change and no `storage_id`: no full text there. How many Workorder Remarks Infos are cut is still open (p7).
+  - `bohi_changes.action` also has "Remarks were modified…" (3,669 since 2026-08-01), plus other remark kinds on other objects: "Adding or editing event header remarks", "Added a remark : `<date>: …`", "DEFAULT/PURCHASE remark created/modified/deleted". Which object and whether the XML holds the full text: p8.
 
 ## 💡 Next Steps / Open Questions
 

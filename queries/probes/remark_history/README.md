@@ -16,6 +16,8 @@ Thứ tự chạy:
 | `p3_remark_placement.sql` | không | 2: Info remark nằm dưới version loại nào, có `changesno_i` NULL không |
 | `p4_truncation.sql`, `p4b_length_histogram.sql` | không | 3: có Info dài 255 không, nguồn đầy đủ ở đâu |
 | `p5_remark_prefixes.sql`, `p5b_…`, `p5c_…` | không | 5: các tiền tố action liên quan đến remark |
+| `p7_truncated_remarks_count.sql`, `p7b_truncated_remarks_sample.sql` | không | 3: chỉ Info "Remarks were modified to…" bị cắt 255 (p4 lẫn Info của Maintenance Event) |
+| `p8_changes_remarks_modified.sql`, `p8b_changes_remarks_by_type.sql` | không | 2, 3: Revision (`bohi_changes`) có action "Remarks were modified…": thuộc object nào, XML có giữ đủ nội dung không |
 | `p6_old_wo_history.sql` | `event_perfno_i` | chỉ khi p1/p2 không khớp giao diện |
 
 Tham số: thay `<INSERT_EVENT_PERFNO_HERE>` bằng số, **giữ dấu nháy** (`'1234567'`).
