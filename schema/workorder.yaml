@@ -12,6 +12,9 @@ tables:
       - { from: wo_header.ext_workorderno, to: taskcard_coversheet_info.ext_workorderno, type: left, cardinality: "1:N", trust: probed }
   wo_remarks:
     role: child
+    meaning: >-
+      Today's Remarks, one row per 70-character line (a longer line wraps into the next recno). Rows are slots
+      rewritten on every save, so created_by/mutator are NOT the author of a line: use the history (schema/history.yaml).
     primary_key: [event_perfno_i, recno]
     joins:
       - { from: wo_header.event_perfno_i, to: wo_remarks.event_perfno_i, type: left, cardinality: "1:N", trust: probed }
@@ -86,7 +89,19 @@ fields:
     trust: documented
   - column: wo_remarks.text
     name_status: unnamed
-    trust: documented
+    trust: probed
+  - column: wo_remarks.mutator
+    name_status: unnamed
+    trust: probed
+    note: Last user who saved the whole Remarks, not the author of this row.
+  - column: wo_remarks.mutation
+    name_status: unnamed
+    trust: probed
+    encoding: date_int
+  - column: wo_remarks.mutation_time
+    name_status: unnamed
+    trust: probed
+    encoding: time_millis
   - column: wo_event_link.event_name
     name_status: approved
     name: wp_it_name

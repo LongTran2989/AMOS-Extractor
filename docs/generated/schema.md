@@ -6,6 +6,9 @@
 
 ```mermaid
 erDiagram
+  wo_header ||--o{ bohi_version : "wo_header.event_perfno_i -> bohi_version.primkey"
+  bohi_version ||--o{ bohi_changes : "bohi_version.versionno_i -> bohi_changes.versionno_i"
+  bohi_changes ||--o{ bohi_info : "bohi_changes.changesno_i -> bohi_info.changesno_i"
   part_request_2 }o--|| workstep_link : "part_request_2.event_key -> workstep_link.workstep_linkno_i"
   time_captured ||--|| time_captured_additional : "time_captured.bookingno_i -> time_captured_additional.bookingno_i"
   time_captured ||--o{ time_captured_history : "time_captured.bookingno_i -> time_captured_history.bookingno_i"
@@ -27,6 +30,34 @@ erDiagram
   wp_sequence }o--|| wp_header : "wp_sequence.wpno_i -> wp_header.wpno_i"
   wp_sequence ||--|| wo_header : "wp_sequence.event_perfno_i -> wo_header.event_perfno_i"
 ```
+
+## history
+
+Change log of AMOS business objects as the History Viewer shows it: a version header (bohi_version), its revisions (bohi_changes, with an XML diff) and info entries (bohi_info, a 255-character text). Used for the Workorder Remarks audit. Not in the DWH: AMOS only.
+
+| Column | Name | Alias | Type | Trust | Notes/Meaning |
+|---|---|---|---|---|---|
+| `bohi_version.versionno_i` | hist_version_id | (proposed) | BOHIVRS (int4) | probed | A unique version number which identifies a specific version of a business object history entry. This is a primary key. |
+| `bohi_version.mime_type` | hist_object_type | (proposed) | MIME (varchar(25)) | probed | Type of the object the history is about (WO, MET, CR, JCA, SCA, ME, ...). |
+| `bohi_version.primkey` | hist_object_id | (proposed) | INT (int4) | probed | Key of the object. For the wo_header types it is wo_header.event_perfno_i. |
+| `bohi_version.description` | hist_version_title | (proposed) | ALPHANUM (varchar(100)) | probed | A description of the version, which should include the type and specific name of the element (e.g., 'AMM Task Card 12-34-56'). |
+| `bohi_version.parent` |  |  | INT (int4) | probed | The versionno_i of the parent version entry. It is used to build hierarchic history entries. Leave it empty if the entry has no parent entry. |
+| `bohi_version.storage_id` |  |  | INT (int4) | probed | Storage ID which identifies a storage engine entry where the business object history is stored. |
+| `bohi_changes.changesno_i` | hist_rev_id | (proposed) | BOHICHG (int4) | probed | Unique identifier for this change record. |
+| `bohi_changes.user_sign` | hist_rev_sign | (proposed) | SG (varchar(8)) | probed | User sign of the user who made the changes. |
+| `bohi_changes.changes_date` | hist_rev_date | (proposed) | DATE (int4) | probed | Date when the change was made (number of days since 31.Dec.1971). |
+| `bohi_changes.changes_time` | hist_rev_time | (proposed) | TIME (int4) | probed | Local time, minutes since midnight. The XML carries epoch milliseconds for finer order. |
+| `bohi_changes.action` | hist_rev_action | (proposed) | ALPHANUM (varchar(255)) | probed | Description of the action performed during the change. |
+| `bohi_changes.pc_name` | hist_rev_pc | (proposed) | ALPHANUM (varchar(32)) | probed | Name of the PC used to make the changes. |
+| `bohi_changes.ip_address` | hist_rev_ip | (proposed) | ALPHANUM (varchar(63)) | probed | IP address of the PC used to make the changes. |
+| `bohi_changes.changes` | hist_rev_xml | (proposed) | ALPHANUM (text(2147483647)) | probed | XML <businessObjectChanges>: per table, rows with transactionType INSERT/UPDATE/DELETE and columns with newValue/oldValue. Empty for "empty revision * automatically generated * see info entry". |
+| `bohi_info.infono_i` | hist_info_id | (proposed) | INT (int4) | probed | Unique identifier for this business object history info record, serving as the primary key. |
+| `bohi_info.user_sign` | hist_info_sign | (proposed) | SG (varchar(8)) | probed | The user who saved. For the Remarks audit, this is who wrote the entry. |
+| `bohi_info.entry_date` | hist_info_date | (proposed) | DATE (int4) | probed | Date when this info record was created, stored as the number of days since 31.Dec.1971. |
+| `bohi_info.entry_time` | hist_info_time | (proposed) | TIME (int4) | probed | Local time, minutes since midnight (05:27 = 327). |
+| `bohi_info.action` | hist_info_action | (proposed) | ALPHANUM (varchar(255)) | probed | Text describing the action performed, providing context for this info record. |
+| `bohi_info.pc_name` | hist_info_pc | (proposed) | ALPHANUM (varchar(32)) | probed | Name of the PC used when creating this info record. |
+| `bohi_info.ip_address` | hist_info_ip | (proposed) | ALPHANUM (varchar(63)) | probed | IP address of the PC used when creating this info record. |
 
 ## part_request
 
@@ -90,7 +121,10 @@ Work Order (Taskcard)
 | `taskcard_coversheet_info.type` |  |  | ALPHANUM (varchar(30)) | documented | The type of information stored, such as taskcard, task-procedure, part, or custom data. |
 | `wo_remarks.recno` |  |  | INT (int4) | documented | Record number for the Work Order remarks. Primary key together with event_perfno_i. |
 | `wo_remarks.recordno` |  |  | INT (int4) | documented | Record number to ensure unique identification of records in case of duplicate recno values |
-| `wo_remarks.text` |  |  | ALPHANUM (varchar(70)) | documented | Remark text for the Work Order. |
+| `wo_remarks.text` |  |  | ALPHANUM (varchar(70)) | probed | Remark text for the Work Order. |
+| `wo_remarks.mutator` |  |  | SG (varchar(8)) | probed | The AMOS user who last modified this record. |
+| `wo_remarks.mutation` |  |  | DATE (int4) | probed | The date when this record was last modified, stored as the number of days since 31.Dec.1971. |
+| `wo_remarks.mutation_time` |  |  | TIMI (int4) | probed | The time when this record was last modified, stored as milliseconds since the start of the day. |
 | `wo_event_link.event_name` | wp_it_name | z_WP_IT_NAME | ALPHANUM (varchar(100)) | probed | Name of the Maintenance Event. It will be used to globally improve the performance of the Maintenance Event framework without using the associated Maintenance Requirements. |
 | `wo_event_link.event_display` | wp_it_name_1 | z_WP_IT_NAME_1 | ALPHANUM (varchar(300)) | probed | Display of the Maintenance Event. It will be used to globally improve the performance of the Maintenance Event framework without using the associated Maintenance Requirements. |
 | `work_template.template_title` |  |  | ALPHANUM (varchar(250)) | probed | Title of the Jobcard Template, Customer Requirement Template, or Unlinked Work Template.  This column is populated only when the work template is not linked to an event. Data moved from event_template.template_title. |

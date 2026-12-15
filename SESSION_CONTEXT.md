@@ -111,6 +111,13 @@ Verified with Workorder 8904592 (Info 5858411, VAE03243, 2026-09-20 05:27) and 2
   - p3: every remark Info has a `changesno_i` and a `bohi_changes` row (no NULL, no dangling). ~555 WO Infos have a `primkey` with no `wo_header` row (WO deleted?).
   - p7: 2,155 of 181,400 Workorder Remarks Infos (1.2 %) are exactly 255 characters = cut.
   - p8b: ~3,100 Workorder Revisions (`bohi_changes.action` "Remarks were modified…") since 2026-08-01, all with XML and none at 255. A second path for remark edits? p8 (sample) still to run.
+- Third round (p2b, p7b, p8; 2026-12-15) — **two logging paths for a Remarks save**:
+  - **Info path**: `bohi_info.action` 'Remarks were modified to:<br/>…' = the Remarks after the save, cut at 255. p7b: the newest entries are at the top, so the cut drops the oldest lines at the bottom (and leaves the last kept line half). Typos seen: `VAE001755` (6 digits).
+  - **Revision path**: `bohi_changes.action` exactly 'Remarks were modified' (21 chars) with XML `<table><name>wo_remarks</name>`: DELETE rows carry the old rows in `oldValue`, INSERT rows the new rows in `newValue` (recno + text). Full text, no 255 cut, before and after in one row. 27 of 30 had no Info under them. Seen on WO, MET, JCA (p8b also CR, SCA).
+  - The XML is a per-table diff (`businessObjectChanges` → table → row → column name/newValue/oldValue, `datetime` = epoch ms). Other `…remarks` columns of other tables (`link_remarks`, `time_captured_additional.remarks`) appear in unrelated revisions: only `<name>wo_remarks</name>` counts.
+  - `wo_remarks.text` is 70 characters per row: a long line wraps into the next recno ("…indirectly supervised " + "by VAECO 1234 AC"). Info `<br/>` separators are those rows.
+  - Whether one save writes both paths: p9.
+  - The AMOS CSV export writes numbers with apostrophe thousands separators (`57'370'625`) and NULL as a single space (already noted in docs/wp-seqs-split-extraction.md).
   - `bohi_changes.action` also has "Remarks were modified…" (3,669 since 2026-08-01), plus other remark kinds on other objects: "Adding or editing event header remarks", "Added a remark : `<date>: …`", "DEFAULT/PURCHASE remark created/modified/deleted". Which object and whether the XML holds the full text: p8.
 
 ## 💡 Next Steps / Open Questions

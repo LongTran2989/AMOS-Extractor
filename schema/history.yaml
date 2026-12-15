@@ -1,0 +1,147 @@
+# Logical entity: Business object history (History Viewer, APN 1662)
+# Rules: see schema/_conventions.yaml. AMOS type/keys/vendor description are read from the CSV at load time.
+# Probed on the AMOS acceptance copy, 2026-12-15 (queries/probes/remark_history/, findings in SESSION_CONTEXT.md).
+
+entity: history
+description: >-
+  Change log of AMOS business objects as the History Viewer shows it: a version header (bohi_version), its
+  revisions (bohi_changes, with an XML diff) and info entries (bohi_info, a 255-character text). Used for the
+  Workorder Remarks audit. Not in the DWH: AMOS only.
+root: bohi_version
+
+tables:
+  bohi_version:
+    role: root
+    meaning: >-
+      History header of one object ("Workorder 8904592 / Type: MAINT / A/C: A357 / ATA-Chapter: 52-36").
+      One object has several versions (one before the WO number exists, one per closed/printed state).
+    primary_key: [versionno_i]
+    joins:
+      - { from: wo_header.event_perfno_i, to: bohi_version.primkey, type: left, cardinality: "1:N", trust: probed,
+          note: "Only for mime_type WO, MET, CR, JCA, SCA (objects kept in wo_header); other mime types number other tables. Seen: 260 of 260 WO rows matched." }
+  bohi_changes:
+    role: child
+    meaning: >-
+      A revision ("Revision n"). action = 'Remarks were modified' is one of the two ways a Remarks edit is logged:
+      its XML (changes) holds the wo_remarks rows deleted (oldValue) and inserted (newValue), in full.
+    primary_key: [changesno_i]
+    joins:
+      - { from: bohi_version.versionno_i, to: bohi_changes.versionno_i, type: left, cardinality: "1:N", trust: probed }
+  bohi_info:
+    role: child
+    meaning: >-
+      An info entry ("Info n"). action 'Remarks were modified to:<br/>line<br/>line' is the other way a Remarks edit
+      is logged: the whole Remarks after the save, cut at 255 characters. It hangs under whatever revision was
+      latest at the time, so the revision's sign/date say nothing about the Info.
+    primary_key: [infono_i]
+    joins:
+      - { from: bohi_changes.changesno_i, to: bohi_info.changesno_i, type: left, cardinality: "1:N", trust: probed,
+          note: "No Info with NULL or dangling changesno_i was seen (p3)." }
+
+fields:
+  # ---------------- bohi_version ----------------
+  - column: bohi_version.versionno_i
+    name_status: proposed
+    proposed_name: hist_version_id
+    trust: probed
+  - column: bohi_version.mime_type
+    name_status: proposed
+    proposed_name: hist_object_type
+    trust: probed
+    meaning: Type of the object the history is about (WO, MET, CR, JCA, SCA, ME, ...).
+  - column: bohi_version.primkey
+    name_status: proposed
+    proposed_name: hist_object_id
+    trust: probed
+    meaning: Key of the object. For the wo_header types it is wo_header.event_perfno_i.
+  - column: bohi_version.description
+    name_status: proposed
+    proposed_name: hist_version_title
+    trust: probed
+  - column: bohi_version.parent
+    name_status: unnamed
+    trust: probed
+  - column: bohi_version.storage_id
+    name_status: unnamed
+    trust: probed
+    note: Set on versions with a stored PDF. Not readable from SQL.
+
+  # ---------------- bohi_changes ----------------
+  - column: bohi_changes.changesno_i
+    name_status: proposed
+    proposed_name: hist_rev_id
+    trust: probed
+  - column: bohi_changes.user_sign
+    name_status: proposed
+    proposed_name: hist_rev_sign
+    trust: probed
+  - column: bohi_changes.changes_date
+    name_status: proposed
+    proposed_name: hist_rev_date
+    trust: probed
+    encoding: date_int
+  - column: bohi_changes.changes_time
+    name_status: proposed
+    proposed_name: hist_rev_time
+    trust: probed
+    encoding: time_minutes
+    meaning: Local time, minutes since midnight. The XML carries epoch milliseconds for finer order.
+  - column: bohi_changes.action
+    name_status: proposed
+    proposed_name: hist_rev_action
+    trust: probed
+  - column: bohi_changes.pc_name
+    name_status: proposed
+    proposed_name: hist_rev_pc
+    trust: probed
+  - column: bohi_changes.ip_address
+    name_status: proposed
+    proposed_name: hist_rev_ip
+    trust: probed
+  - column: bohi_changes.changes
+    name_status: proposed
+    proposed_name: hist_rev_xml
+    trust: probed
+    meaning: >-
+      XML <businessObjectChanges>: per table, rows with transactionType INSERT/UPDATE/DELETE and
+      columns with newValue/oldValue. Empty for "empty revision * automatically generated * see info entry".
+
+  # ---------------- bohi_info ----------------
+  - column: bohi_info.infono_i
+    name_status: proposed
+    proposed_name: hist_info_id
+    trust: probed
+  - column: bohi_info.user_sign
+    name_status: proposed
+    proposed_name: hist_info_sign
+    trust: probed
+    meaning: The user who saved. For the Remarks audit, this is who wrote the entry.
+  - column: bohi_info.entry_date
+    name_status: proposed
+    proposed_name: hist_info_date
+    trust: probed
+    encoding: date_int
+  - column: bohi_info.entry_time
+    name_status: proposed
+    proposed_name: hist_info_time
+    trust: probed
+    encoding: time_minutes
+    meaning: Local time, minutes since midnight (05:27 = 327).
+  - column: bohi_info.action
+    name_status: proposed
+    proposed_name: hist_info_action
+    trust: probed
+    note: varchar(255); 1.2 % of Remarks Infos are exactly 255 characters, i.e. cut. Line break = the literal text <br/>.
+  - column: bohi_info.pc_name
+    name_status: proposed
+    proposed_name: hist_info_pc
+    trust: probed
+  - column: bohi_info.ip_address
+    name_status: proposed
+    proposed_name: hist_info_ip
+    trust: probed
+
+notes:
+  - "Filter Remarks Infos with action LIKE 'Remarks were modified to%' (never ILIKE '%remark%': 'Deassigned from Workpackage ...' Infos contain the word too)."
+  - "Filter Remarks revisions with bohi_changes.action = 'Remarks were modified' (exactly; 21 characters, no text)."
+  - "Other remark kinds live on other objects and are out of scope: 'Added a remark : ...', 'Adding or editing event header remarks', 'DEFAULT/PURCHASE remark ...'."

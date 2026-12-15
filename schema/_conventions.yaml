@@ -25,6 +25,7 @@ naming:
     ws_: workstep (workstep_link, wo_text_description, wo_text_action)
     tb_: time booking (time_captured, time_captured_additional)
     ac_: aircraft attributes
+    hist_: business object history (bohi_version, bohi_changes, bohi_info)
   # Names approved before this schema existed; they keep their names even though they don't follow the prefixes
   grandfathered: [wp_seq_1st, wp_seq_2nd, workstep_no, wp_it_sts, ac_reg]
 
