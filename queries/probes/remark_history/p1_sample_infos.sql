@@ -1,5 +1,7 @@
--- Probe 1 + 4: find the sample Infos (A601, "Remarks were modified to", 05/12/2026 by VAE00500, 08/12/2026 by VAE02205)
--- and walk them up to bohi_changes -> bohi_version -> wo_header (primkey = event_perfno_i is the hypothesis under test).
+-- Probe 1 + 4, on the acceptance copy (data to 2026-10-01): the sample is Workorder 8904592 (MAINT, A/C A357),
+-- Info 1 = "Remarks were modified to: QC DONE" by VAE03243 on 2026-09-20 05:27 (entry_date 19987, entry_time 327),
+-- PC VAE-NO-DOCTEAM4, IP 10.4.101.49. (Info 2, 2026-12-15 by VAE02537, was added by hand after the copy: not findable here.)
+-- Walks the Info up to bohi_changes -> bohi_version -> wo_header (primkey = event_perfno_i is the hypothesis under test).
 -- Needs no parameter. probe_action_hex shows the raw bytes: 0a = \n, 0d0a = \r\n, 3c62722f3e = <br/>.
 -- Note: bohi_info.entry_date and .user_sign have no index, so this scans bohi_info once.
 SELECT
@@ -40,8 +42,6 @@ LEFT JOIN bohi_changes ON bohi_changes.changesno_i = bohi_info.changesno_i
 LEFT JOIN bohi_version ON bohi_version.versionno_i = bohi_changes.versionno_i
 LEFT JOIN wo_header ON wo_header.event_perfno_i = bohi_version.primkey
 WHERE bohi_info.action ILIKE '%remark%'
-  AND (
-       (bohi_info.user_sign = 'VAE00500' AND bohi_info.entry_date = DATE '2026-12-05' - DATE '1971-12-31')
-    OR (bohi_info.user_sign = 'VAE02205' AND bohi_info.entry_date = DATE '2026-12-08' - DATE '1971-12-31')
-  )
+  AND bohi_info.user_sign = 'VAE03243'
+  AND bohi_info.entry_date = DATE '2026-09-20' - DATE '1971-12-31'
 ORDER BY bohi_info.entry_date, bohi_info.entry_time, bohi_info.infono_i;

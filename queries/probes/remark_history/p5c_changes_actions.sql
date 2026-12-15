@@ -4,7 +4,7 @@ SELECT
     COUNT(*) AS probe_changes,
     MAX(bohi_changes.changesno_i) AS probe_example_changesno
 FROM bohi_changes
-WHERE bohi_changes.changes_date >= DATE '2026-11-01' - DATE '1971-12-31'
+WHERE bohi_changes.changes_date >= DATE '2026-08-01' - DATE '1971-12-31'
   AND bohi_changes.action ILIKE '%remark%'
 GROUP BY LEFT(bohi_changes.action, 40)
 ORDER BY COUNT(*) DESC
