@@ -88,6 +88,11 @@ These are the correctness checks to build queries for:
 
 ---
 
+## 🧪 Which AMOS the user can query
+
+- The AMOS the user can run SQL on is the **acceptance copy** (data only up to ~2026-10-01). Build and prove every query there; once its output is trusted, the user runs the same query on the live AMOS. Never ask for a sample that only exists after the copy date.
+- Live AMOS and acceptance **can differ in data** (acceptance is not refreshed), but **the table and column structure is the same**. A query that works on acceptance needs no change for live.
+
 ## 💡 Next Steps / Open Questions
 
 - [x] Confirm the **unit of `duration`** in `time_captured` — Verified as **minutes** in the CSV. `start_time` and `end_time` are also stored in minutes since day begin.

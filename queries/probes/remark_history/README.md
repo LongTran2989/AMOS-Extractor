@@ -8,7 +8,7 @@ Thứ tự chạy:
 
 | File | Tham số | Trả lời câu hỏi |
 |---|---|---|
-| `p1b_find_event_by_number.sql` | không | 1: số 8904592 là `workorderno_display` hay `event_perfno_i`; `primkey` khớp cột nào |
+| `p1b_find_event_by_number.sql`, `p1c_find_version_by_description.sql` | không | 1: số 8904592 là `workorderno_display` hay `event_perfno_i`; `primkey` khớp cột nào (p1b đi từ wo_header, p1c từ bohi_version) |
 | `p1_sample_infos.sql` | không | 1, 4: Info mẫu của Workorder 8904592 (VAE03243, 20/09/2026 05:27, PC VAE-NO-DOCTEAM4, IP 10.4.101.49), `mime_type`/`primkey`, ký tự xuống dòng (`probe_action_hex`) |
 | `p2_event_tree.sql` | `event_perfno_i` từ p1 | 1, 2: cây version → changes → info của event, so với giao diện |
 | `p2b_event_changes_xml.sql` | như trên | 3: XML `bohi_changes.changes` có chứa toàn bộ Remarks không |
