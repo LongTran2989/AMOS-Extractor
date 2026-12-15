@@ -25,8 +25,10 @@ Chi tiết probe: `SESSION_CONTEXT.md` và `queries/probes/remark_history/`.
    - `extract_remark_history_current.sql` → `current.csv` (tùy chọn, để đối chiếu)
 2. Trên máy:
    ```
-   npm run remark-audit -- --scope scope.csv --infos infos.csv --revisions revisions.csv --current current.csv out.xlsx
+   npm run remark-audit -- --scope scope.csv --infos infos.csv --revisions revisions.csv --current current.csv --qc-list qc_inspectors.csv out.xlsx
    ```
+   `--qc-list`: file CSV/xlsx danh sách QC INSPECTOR, bố cục tùy ý; mọi `VAE` + 5 chữ số trong file đều được tính.
+   Không có `--qc-list` thì cột `la_qc_inspector` = `?` và không ai bị đánh dấu mạo danh.
 
 ## Cách tính
 
@@ -37,7 +39,12 @@ Chi tiết probe: `SESSION_CONTEXT.md` và `queries/probes/remark_history/`.
 - Snapshot bị cắt 255: dòng cuối (bị dở) bỏ qua; dòng cũ nằm dưới dòng cuối còn thấy được coi là bị che, **không** tính là xóa.
   Dòng lần đầu thấy ở dưới cùng sau một snapshot cắt có tác giả `?` (không biết), không xét ký hộ.
 - ID: `VAE\s?\d{5}` → `VAE#####`; `VAE` + số dài/ngắn khác → `can_duyet` (ví dụ `VAE001755`). Không phân biệt hoa thường.
-- QC: `QC [CHECKED] OK | NOT OK | NOK | N/OK | DONE` → `QC_OK` / `QC_NOT_OK` / `QC_DONE`. Có chữ QC mà không khớp → `can_duyet`.
+- QC: `QC [CHECKED] OK | NOT OK | NOK | N/OK | DONE` → `QC_OK` / `QC_NOT_OK` / `QC_DONE`.
+- **Mạo danh QC**: chỉ QC INSPECTOR được ghi dòng QC. Người lưu dòng QC không có trong `--qc-list` → `MAO_DANH`
+  (cả khi dòng không ghi ID, như "QC DONE").
+- **Chờ QC**: `WAIT [FOR] QC`, `WAITING FOR QC`, `CHỜ QC`, `ĐỢI QC` (có hoặc không dấu) = người không phải QC báo QC vào kiểm.
+  Mỗi yêu cầu được đối chiếu với dòng QC đầu tiên ghi sau đó trên cùng WO → `DA_QC` (ai, lúc nào) hoặc `CHUA_QC`.
+- Có chữ QC mà không phải kết quả QC hay yêu cầu QC → `can_duyet`.
 - **Ký hộ**: dòng mới do U thêm có ít nhất một ID hợp lệ và không ID nào là U. Dòng QC không có ID: `ky_ho = KHONG_CO_ID`
   (không phải ký hộ, nhưng được đếm riêng trong `tong_hop`).
 
@@ -45,7 +52,9 @@ Chi tiết probe: `SESSION_CONTEXT.md` và `queries/probes/remark_history/`.
 
 | Sheet | Nội dung |
 |---|---|
-| `qc_entries` | Mọi dòng QC mới: loại, ID trong câu, user lưu, thời điểm, `OK` / `KY_HO` / `KHONG_CO_ID` |
+| `qc_entries` | Mọi dòng QC mới: loại, ID trong câu, user lưu, có phải QC INSPECTOR (`Y`/`N`/`?`), `MAO_DANH`, `OK` / `KY_HO` / `KHONG_CO_ID` |
+| `mao_danh_qc` | Các dòng QC do người không có trong danh sách QC INSPECTOR lưu |
+| `cho_qc` | Các yêu cầu QC: ai ghi, lúc nào, `DA_QC` (QC bởi ai, lúc nào, dòng QC) hoặc `CHUA_QC` |
 | `ky_ho` | Mọi dòng mới (QC, GSGT, khác) có ID khác user lưu |
 | `sua_xoa` | Mọi lần sửa/xóa dòng của người khác: tác giả gốc, người sửa/xóa, trước, sau |
 | `can_duyet` | Snapshot bị cắt, ID sai định dạng, QC không khớp mẫu, trạng thái không khớp, dòng không rõ tác giả bị sửa/xóa |

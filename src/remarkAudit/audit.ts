@@ -40,6 +40,15 @@ export interface AuditInput {
   infos?: Table;
   revisions?: Table;
   current?: Table;
+  /** VAE IDs of the QC inspectors: only they may write a QC line. Undefined = no list given (not checked). */
+  qcInspectors?: Set<string>;
+}
+
+/** Every well-formed VAE ID found anywhere in a table (the QC inspector list, in whatever layout). */
+export function idsInTable(t: Table): Set<string> {
+  const out = new Set<string>();
+  for (const row of [t.header, ...t.rows]) for (const v of row) for (const m of v.matchAll(/(?<![A-Z])VAE\s?(\d{5})(?!\d)/gi)) out.add(`VAE${m[1]}`);
+  return out;
 }
 
 // ---------------------------------------------------------------- reading the exports
@@ -211,11 +220,15 @@ export interface LineFacts {
   ids: string[]; // well-formed, VAE#####
   badIds: string[]; // VAE + a number of another length
   qc?: QcKind;
-  qcWordUnmatched: boolean; // the line says QC but not in a known form
-  kind: QcKind | "GSGT" | "KHAC";
+  waitQc: boolean; // "WAIT QC", "CHỜ QC": someone asks a QC inspector to come and check
+  qcWordUnmatched: boolean; // the line says QC but neither a QC result nor a request
+  kind: QcKind | "CHO_QC" | "GSGT" | "KHAC";
 }
 
 const QC_RE = /QC[\s:.\-]*(?:CHECKED[\s:.\-]*)?(NOT[\s:.\-]*OK|N\/?OK|OK|DONE)(?![A-Z])/i;
+
+/** A request for QC: WAIT(ING) (FOR) QC, CHỜ/CHO QC, ĐỢI/DOI QC. */
+const WAIT_QC_RE = /(?:WAIT(?:ING)?(?:\s*FOR)?|CHỜ|CHO|ĐỢI|DOI)[\s:.\-]*QC(?![A-Z])/iu;
 
 export function lineFacts(line: string): LineFacts {
   const ids: string[] = [];
@@ -230,9 +243,10 @@ export function lineFacts(line: string): LineFacts {
     const word = q[1]!.toUpperCase().replace(/[\s:.\-]/g, "");
     qc = word === "OK" ? "QC_OK" : word === "DONE" ? "QC_DONE" : "QC_NOT_OK";
   }
-  const qcWordUnmatched = !qc && /(?<![A-Z])QC/i.test(line);
-  const kind = qc ?? (/GSGT/i.test(line) ? "GSGT" : "KHAC");
-  return { ids: [...new Set(ids)], badIds, qc, qcWordUnmatched, kind };
+  const waitQc = !qc && WAIT_QC_RE.test(line.normalize("NFC"));
+  const qcWordUnmatched = !qc && !waitQc && /(?<![A-Z])QC/i.test(line);
+  const kind = qc ?? (waitQc ? "CHO_QC" : /GSGT/i.test(line) ? "GSGT" : "KHAC");
+  return { ids: [...new Set(ids)], badIds, qc, waitQc, qcWordUnmatched, kind };
 }
 
 /** Similarity 0..1 of two lines (Dice coefficient on character bigrams, case and spaces ignored). */
@@ -487,7 +501,12 @@ export function runAudit(input: AuditInput): AuditResult {
   const base = (e: string) => [e, acReg.get(e) ?? "", wpText(e), wpDescText(e)];
   const baseHeader = ["event_perfno_i", "ac_registr", "wp_no", "wp_desc"];
 
+  const inspectors = input.qcInspectors;
+  const isInspector = (sign: string) => (inspectors ? (inspectors.has(sign) ? "Y" : "N") : "?");
   const qcRows: string[][] = [];
+  const impostorRows: string[][] = [];
+  const waitRows: string[][] = [];
+  const waitOpen = new Set<AddedLine>();
   const kyHoRows: string[][] = [];
   const changeRows: string[][] = [];
   const reviewRows: string[][] = [];
@@ -495,7 +514,17 @@ export function runAudit(input: AuditInput): AuditResult {
     for (const a of ev.added) {
       const ids = a.facts.ids.join(", ");
       if (a.facts.qc) {
-        qcRows.push([...base(ev.event), a.facts.qc, ids, a.save.sign, when(a.save), a.kyHo ? "KY_HO" : a.facts.ids.length ? "OK" : "KHONG_CO_ID", a.text, src(a.save), a.save.pc, a.save.ip]);
+        const insp = isInspector(a.save.sign);
+        const row = [...base(ev.event), a.facts.qc, ids, a.save.sign, insp, insp === "N" ? "MAO_DANH" : "", when(a.save), a.kyHo ? "KY_HO" : a.facts.ids.length ? "OK" : "KHONG_CO_ID", a.text, src(a.save), a.save.pc, a.save.ip];
+        qcRows.push(row);
+        if (insp === "N") impostorRows.push(row);
+      }
+      if (a.facts.waitQc) {
+        // Was a QC result written on the same work order after the request?
+        const order = (x: Save) => ev.saves.indexOf(x);
+        const answer = ev.added.find(q => q.facts.qc && order(q.save) > order(a.save));
+        if (!answer) waitOpen.add(a);
+        waitRows.push([...base(ev.event), a.save.sign, when(a.save), a.text, answer ? "DA_QC" : "CHUA_QC", answer?.save.sign ?? "", answer ? when(answer.save) : "", answer?.text ?? "", src(a.save)]);
       }
       if (a.kyHo) kyHoRows.push([...base(ev.event), a.facts.kind, ids, a.save.sign, when(a.save), a.text, src(a.save), a.save.pc, a.save.ip]);
     }
@@ -504,8 +533,8 @@ export function runAudit(input: AuditInput): AuditResult {
   }
 
   // Counts per workpack and per user, the base for the KPI.
-  type Count = { saves: number; lines: number; qc: number; qcKyHo: number; qcNoId: number; kyHo: number; changesDone: number; changesSuffered: number; reviews: number };
-  const zero = (): Count => ({ saves: 0, lines: 0, qc: 0, qcKyHo: 0, qcNoId: 0, kyHo: 0, changesDone: 0, changesSuffered: 0, reviews: 0 });
+  type Count = { saves: number; lines: number; qc: number; qcKyHo: number; qcNoId: number; qcImpostor: number; waitQc: number; waitQcOpen: number; kyHo: number; changesDone: number; changesSuffered: number; reviews: number };
+  const zero = (): Count => ({ saves: 0, lines: 0, qc: 0, qcKyHo: 0, qcNoId: 0, qcImpostor: 0, waitQc: 0, waitQcOpen: 0, kyHo: 0, changesDone: 0, changesSuffered: 0, reviews: 0 });
   const perWp = new Map<string, Count>();
   const perUser = new Map<string, Count>();
   const bump = (map: Map<string, Count>, key: string, f: (c: Count) => void) => {
@@ -527,6 +556,9 @@ export function runAudit(input: AuditInput): AuditResult {
         if (a.facts.qc) c.qc++;
         if (a.facts.qc && a.kyHo) c.qcKyHo++;
         if (a.facts.qc && !a.facts.ids.length) c.qcNoId++;
+        if (a.facts.qc && isInspector(a.save.sign) === "N") c.qcImpostor++;
+        if (a.facts.waitQc) c.waitQc++;
+        if (a.facts.waitQc && waitOpen.has(a)) c.waitQcOpen++;
         if (a.kyHo) c.kyHo++;
       });
     }
@@ -537,20 +569,23 @@ export function runAudit(input: AuditInput): AuditResult {
     }
     for (const r of ev.reviews) both(r.save?.sign ?? "", c => c.reviews++);
   }
-  const countCells = (c: Count) => [c.saves, c.lines, c.qc, c.qcKyHo, c.qcNoId, c.kyHo, c.changesDone, c.changesSuffered, c.reviews].map(String);
+  const countCells = (c: Count) => [c.saves, c.lines, c.qc, c.qcKyHo, c.qcNoId, c.qcImpostor, c.waitQc, c.waitQcOpen, c.kyHo, c.changesDone, c.changesSuffered, c.reviews].map(String);
   const summaryRows = [
     ...[...perWp.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, c]) => ["WP", k, ...countCells(c)]),
     ...[...perUser.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, c]) => ["USER", k, ...countCells(c)]),
   ];
 
+  const qcHeader = [...baseHeader, "loai_qc", "id_trong_cau", "user_luu", "la_qc_inspector", "mao_danh", "thoi_diem", "ky_ho", "dong", "nguon", "pc_name", "ip_address"];
   const sheets: Sheet[] = [
-    { name: "qc_entries", header: [...baseHeader, "loai_qc", "id_trong_cau", "user_luu", "thoi_diem", "ky_ho", "dong", "nguon", "pc_name", "ip_address"], rows: qcRows },
+    { name: "qc_entries", header: qcHeader, rows: qcRows },
+    { name: "mao_danh_qc", header: qcHeader, rows: impostorRows },
+    { name: "cho_qc", header: [...baseHeader, "user_luu", "thoi_diem", "dong", "trang_thai", "qc_boi", "qc_luc", "dong_qc", "nguon"], rows: waitRows },
     { name: "ky_ho", header: [...baseHeader, "loai_dong", "id_trong_cau", "user_luu", "thoi_diem", "dong", "nguon", "pc_name", "ip_address"], rows: kyHoRows },
     { name: "sua_xoa", header: [...baseHeader, "hanh_dong", "tac_gia_goc", "nguoi_sua_xoa", "thoi_diem", "truoc", "sau", "nguon"], rows: changeRows },
     { name: "can_duyet", header: [...baseHeader, "ly_do", "user_luu", "thoi_diem", "chi_tiet", "nguon"], rows: reviewRows },
     {
       name: "tong_hop",
-      header: ["nhom", "khoa", "so_lan_luu", "so_dong_them", "so_dong_qc", "so_qc_ky_ho", "so_qc_khong_id", "so_dong_ky_ho", "so_sua_xoa_dong_nguoi_khac", "so_dong_bi_sua_xoa", "so_can_duyet"],
+      header: ["nhom", "khoa", "so_lan_luu", "so_dong_them", "so_dong_qc", "so_qc_ky_ho", "so_qc_khong_id", "so_qc_mao_danh", "so_cho_qc", "so_cho_qc_chua_xu_ly", "so_dong_ky_ho", "so_sua_xoa_dong_nguoi_khac", "so_dong_bi_sua_xoa", "so_can_duyet"],
       rows: summaryRows,
     },
   ];

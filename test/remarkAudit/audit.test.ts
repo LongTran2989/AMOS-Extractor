@@ -6,6 +6,7 @@ import { readXlsx } from "../../src/dwh/xlsx.ts";
 import {
   amosDateTime,
   followEvent,
+  idsInTable,
   lineFacts,
   num,
   parseInfoAction,
@@ -17,7 +18,7 @@ import {
 import { buildXlsx, columnName } from "../../src/remarkAudit/xlsxWrite.ts";
 
 const fx = (name: string) => readTableFile(path.join(import.meta.dirname, "fixtures", `${name}.csv`));
-const audit = () => runAudit({ scope: fx("scope"), infos: fx("infos"), revisions: fx("revisions"), current: fx("current") });
+const audit = () => runAudit({ scope: fx("scope"), infos: fx("infos"), revisions: fx("revisions"), current: fx("current"), qcInspectors: idsInTable(fx("qc_inspectors")) });
 const sheet = (name: string) => {
   const s = audit().sheets.find(x => x.name === name)!;
   return s.rows.map(r => Object.fromEntries(s.header.map((h, i) => [h, r[i]!])));
@@ -80,6 +81,40 @@ test("summary counts per WP and per user", () => {
   assert.equal(rows.find(r => r.nhom === "USER" && r.khoa === "VAE00500")!.so_dong_ky_ho, "1");
 });
 
+test("QC lines are checked against the QC inspector list: a QC line saved by someone else is MAO_DANH", () => {
+  const qc = sheet("qc_entries");
+  assert.deepEqual(
+    qc.map(r => [r.event_perfno_i, r.user_luu, r.la_qc_inspector, r.mao_danh]),
+    [
+      ["8904592", "VAE03243", "N", "MAO_DANH"],
+      ["9000001", "VAE02205", "Y", ""],
+      ["9000003", "VAE05555", "Y", ""],
+      ["9000004", "VAE02205", "Y", ""],
+    ],
+  );
+  assert.deepEqual(sheet("mao_danh_qc").map(r => [r.event_perfno_i, r.user_luu, r.dong]), [["8904592", "VAE03243", "QC DONE"]]);
+  const noList = runAudit({ scope: fx("scope"), infos: fx("infos") }).sheets.find(s => s.name === "mao_danh_qc")!;
+  assert.equal(noList.rows.length, 0, "without a list nobody is called an impostor");
+});
+
+test("requests for QC (WAIT QC, CHỜ QC) list who asked and whether a QC result followed", () => {
+  assert.deepEqual(
+    sheet("cho_qc").map(r => [r.event_perfno_i, r.user_luu, r.dong, r.trang_thai, r.qc_boi, r.qc_luc]),
+    [
+      ["9000004", "VAE06666", "12/12: CHỜ QC ĐÓN TÀU", "DA_QC", "VAE02205", "2026-12-12 11:40"],
+      ["9000005", "VAE06666", "WAIT QC", "CHUA_QC", "", ""],
+    ],
+  );
+  assert.equal(sheet("can_duyet").filter(r => /QC/.test(r.ly_do)).length, 0, "a request is not a case to review");
+  const u = sheet("tong_hop").find(r => r.nhom === "USER" && r.khoa === "VAE06666")!;
+  assert.deepEqual([u.so_cho_qc, u.so_cho_qc_chua_xu_ly], ["2", "1"]);
+  assert.equal(sheet("tong_hop").find(r => r.nhom === "USER" && r.khoa === "VAE03243")!.so_qc_mao_danh, "1");
+});
+
+test("the QC inspector list is read from any layout: every VAE + 5 digits", () => {
+  assert.deepEqual([...idsInTable({ header: ["x"], rows: [["vae 02205; VAE05555"], ["VAE001755"], ["Nguyen A"]] })], ["VAE02205", "VAE05555"]);
+});
+
 // ---------------------------------------------------------------- pieces
 
 test("AMOS export numbers and NULLs", () => {
@@ -110,7 +145,7 @@ test("Revision XML: only the wo_remarks table, rows by recno, entities decoded, 
 });
 
 test("VAECO IDs and QC phrases, tolerant of spacing and case", () => {
-  assert.deepEqual(lineFacts("QC OK (VAE02205)"), { ids: ["VAE02205"], badIds: [], qc: "QC_OK", qcWordUnmatched: false, kind: "QC_OK" });
+  assert.deepEqual(lineFacts("QC OK (VAE02205)"), { ids: ["VAE02205"], badIds: [], qc: "QC_OK", waitQc: false, qcWordUnmatched: false, kind: "QC_OK" });
   assert.equal(lineFacts("qc checked ok vae 02205").qc, "QC_OK");
   assert.deepEqual(lineFacts("qc checked ok vae 02205").ids, ["VAE02205"]);
   assert.equal(lineFacts("QC NOT OK").qc, "QC_NOT_OK");
@@ -118,7 +153,13 @@ test("VAECO IDs and QC phrases, tolerant of spacing and case", () => {
   assert.equal(lineFacts("QCNOK").qc, "QC_NOT_OK");
   assert.equal(lineFacts("QC DONE-12").qc, "QC_DONE");
   assert.equal(lineFacts("QC: done").qc, "QC_DONE");
-  assert.equal(lineFacts("WAIT QC").qcWordUnmatched, true);
+  assert.equal(lineFacts("WAIT QC").waitQc, true);
+  assert.equal(lineFacts("WAIT QC").qcWordUnmatched, false);
+  assert.equal(lineFacts("waiting for QC").kind, "CHO_QC");
+  assert.equal(lineFacts("12/12: CHỜ QC ĐÓN TÀU").kind, "CHO_QC");
+  assert.equal(lineFacts("chờ qc").waitQc, true);
+  assert.equal(lineFacts("đợi QC").waitQc, true);
+  assert.equal(lineFacts("QC ABC").qcWordUnmatched, true);
   assert.equal(lineFacts("QCOKAY").qc, undefined);
   assert.deepEqual(lineFacts("20/09/2026 - VAE001755 - NOTED").badIds, ["VAE001755"]);
   assert.deepEqual(lineFacts("by VAECO 1234 AC").ids, []);
